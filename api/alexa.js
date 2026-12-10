@@ -12,10 +12,10 @@
 // o con un altro id, la richiesta si rifiuta. Non e' la verifica completa della firma di Amazon (serve solo per
 // pubblicare la skill): con l'id e l'ora della richiesta risponde solo alla nostra skill e a richieste fresche.
 
-// frase dell'evento (id dello slot) -> medaglione: anello oro, verde, argento
+// frase dell'evento (id dello slot) -> medaglione con il nome dell'operazione; senza frase himika.jpg, senza scritta
 const IMMAGINE = {
-    frase_24: 'apertura', frase_25: 'apertura', frase_26: 'apertura',
-    frase_27: 'utile', frase_28: 'perdita', frase_29: 'perdita',
+    frase_24: 'himika_24', frase_25: 'himika_25', frase_26: 'himika_26',
+    frase_27: 'himika_27', frase_28: 'himika_28', frase_29: 'himika_29',
 };
 const CODA = '<break time="5s"/>';     // il medaglione resta ancora qualche secondo dopo la frase
 const MAX_ETA_SEC = 150;               // come chiede Amazon: una richiesta piu' vecchia si rifiuta
@@ -60,7 +60,7 @@ function risposta(base, haSchermo, frase) {
             type: 'Alexa.Presentation.APL.RenderDocument',
             token: 'himika',
             document: DOCUMENTO,
-            datasources: { himika: { immagine: base + '/media/himika_' + (IMMAGINE[frase] || 'apertura') + '.jpg' } },
+            datasources: { himika: { immagine: base + '/media/' + (IMMAGINE[frase] || 'himika') + '.jpg' } },
         });
     }
     const voce = frase ? '<audio src="' + base + '/media/' + frase + '.mp3"/>' : '';
