@@ -107,6 +107,38 @@ function rispondi(body, base, skillId) {
     return [200, solo(null)];          // SessionEndedRequest e il resto: nessuna risposta da dare
 }
 
+// diagnosi (17/12/2026, segnalazione di Marco: con gli eventi si sente la frase ma l'immagine non compare, con la Prova
+// della tray si'): una riga nel log di Vercel per richiesta, con quello che Alexa dice dello schermo. Niente id della
+// skill, dell'utente o del dispositivo, niente token.
+function diagnosi(body, stato) {
+    try {
+        const ctx = (body && body.context) || {};
+        const sys = ctx.System || {};
+        const req = (body && body.request) || {};
+        const sup = (sys.device && sys.device.supportedInterfaces) || {};
+        const vp = ctx.Viewport;
+        const apl = ctx['Alexa.Presentation.APL'];
+        const slot = req.intent && req.intent.slots && req.intent.slots.tipo;
+        return JSON.stringify({
+            diagnosi: 'regina-himika',
+            http: stato,
+            tipo: req.type,
+            intent: req.intent && req.intent.name,
+            frase: req.type === 'IntentRequest' ? fraseDelloSlot(req) : null,
+            detto: slot ? slot.value : null,
+            eta_ms: Date.now() - Date.parse(req.timestamp),
+            schermo: !!sup['Alexa.Presentation.APL'],
+            interfacce: Object.keys(sup),
+            viewport: vp ? { forma: vp.shape, larghezza: vp.pixelWidth, altezza: vp.pixelHeight, modo: vp.mode,
+                             esperienze: vp.experiences, tocco: vp.touch } : null,
+            a_video: apl ? (apl.token || 'documento senza token') : null,
+            motivo_fine: req.reason || null,
+        });
+    } catch (e) {
+        return 'diagnosi non riuscita: ' + e;
+    }
+}
+
 module.exports = function handler(req, res) {
     if (req.method !== 'POST') {
         res.status(200).setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -118,6 +150,7 @@ module.exports = function handler(req, res) {
         let body = req.body;
         if (typeof body === 'string') body = JSON.parse(body);
         esito = rispondi(body, 'https://' + req.headers.host, process.env.SKILL_ID);
+        console.log(diagnosi(body, esito[0]));
     } catch (e) {
         console.log('Errore: ' + (e && e.stack ? e.stack : e));
         esito = [200, solo(null)];
@@ -126,3 +159,4 @@ module.exports = function handler(req, res) {
 };
 
 module.exports.rispondi = rispondi;    // per le prove
+module.exports.diagnosi = diagnosi;
